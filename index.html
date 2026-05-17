@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Workout Progressivo 16 Settimane</title>
+    <style>
+        :root { --bg: #121212; --card: #1e1e1e; --primary: #00adb5; --danger: #ff4757; --accent: #ffd700; --text: #ffffff; --text-muted: #888; --info: #3498db; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding: 15px; padding-bottom: 50px; }
+        
+        .header-container { text-align: center; margin-bottom: 15px; background: var(--card); padding: 15px; border-radius: 14px; border: 1px solid #252525; }
+        h1 { font-size: 20px; margin-bottom: 10px; }
+        
+        .settimana-select-container { display: flex; align-items: center; justify-content: center; gap: 10px; }
+        label { font-size: 14px; color: var(--text-muted); }
+        select { background: #2d2d2d; color: white; border: 1px solid var(--primary); padding: 8px 15px; border-radius: 8px; font-size: 16px; font-weight: bold; width: 150px; }
+        
+        .giorni { display: flex; justify-content: space-between; margin-bottom: 15px; gap: 4px; }
+        .giorno-btn { flex: 1; padding: 12px 0; background: var(--card); border: none; color: var(--text-muted); font-weight: bold; border-radius: 8px; cursor: pointer; text-align: center; font-size: 11px; }
+        .giorno-btn.attivo { background: var(--primary); color: #fff; }
+        .giorno-btn.attivo.lunedi { background: var(--accent); color: #000; }
+        
+        .barra-Azioni { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 5px; }
+        .titolo-giorno { font-size: 16px; font-weight: bold; color: #fff; }
+        
+        .lista-esercizi { margin-top: 5px; }
+        .card { background: var(--card); padding: 14px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #252525; position: relative; }
+        .card h3 { font-size: 16px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+        .card p { color: var(--primary); font-size: 14px; font-weight: 500; }
+        
+        .info-recupero { font-size: 12px; color: var(--info); margin-top: 4px; display: block; }
+        .alert-carico { font-size: 12px; color: var(--accent); font-weight: bold; margin-top: 5px; background: rgba(255, 215, 0, 0.1); padding: 4px 8px; border-radius: 4px; display: inline-block; }
+        
+        .btn-info-es { background: #2d2d2d; border: none; color: var(--info); font-size: 12px; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        
+        .card-scherma, .card-riposo { background: linear-gradient(135deg, #2c2512 0%, #1e1e1e 100%); border: 1px solid var(--accent); padding: 25px; border-radius: 12px; text-align: center; margin-top: 15px; }
+        .card-riposo { background: linear-gradient(135deg, #11252b 0%, #1e1e1e 100%); border-color: var(--primary); }
+        .icona-spade, .icona-riposo { font-size: 36px; margin-bottom: 8px; display: block; }
+        .titolo-special { color: var(--accent); font-size: 18px; font-weight: bold; }
+        .titolo-special.riposo { color: var(--primary); }
+        
+        /* Modal Guida */
+        .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); justify-content:center; align-items:center; z-index: 10; padding: 20px; }
+        .modal-content { background: var(--card); width: 100%; max-width: 380px; padding: 20px; border-radius: 18px; border: 1px solid #333; text-align: center; }
+        .guida-img { width: 100%; border-radius: 10px; margin: 12px 0; background: #fff; height: 180px; object-fit: cover; }
+        .guida-punti { text-align: left; font-size: 13px; color: #ccc; line-height: 1.4; padding-left: 15px; }
+        .guida-punti li { margin-bottom: 4px; }
+        .btn-chiudi { background: transparent; border: 1px solid var(--danger); color: var(--danger); padding: 10px; width: 100%; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <h1>🏋️‍♂️ Workout Plan</h1>
+        <div class="settimana-select-container">
+            <label for="settimanaSelect">Fase Corrente:</label>
+            <select id="settimanaSelect" onchange="cambiaSettimana()">
+                <!-- Generato via JS -->
+            </select>
+        </div>
+    </div>
+
+    <!-- Tab Giorni -->
+    <div class="giorni" id="giorniContainer"></div>
+
+    <div class="barra-Azioni">
+        <div class="titolo-giorno" id="nomeGiornoTitolo">Allenamento</div>
+    </div>
+
+    <!-- Lista Dinamica Criptata con il tuo Piano di 16 Settimane -->
+    <div class="lista-esercizi" id="eserciziContainer"></div>
+
+    <!-- Finestra Guida Illustrata -->
+    <div class="modal" id="modalGuida">
+        <div class="modal-content">
+            <h3 id="guidaTitolo" style="color: var(--primary);">Tecnica Esercizio</h3>
+            <img id="guidaImmagine" class="guida-img" src="" alt="Esecuzione">
+            <ul id="guidaTesto" class="guida-punti"></ul>
+            <button class="btn-chiudi" onclick="chiudiGuida()">Torna alla Scheda</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Base logico e strutturato dei parametri ripetitivi ciclici mensili
+        const cicliMeseMod4 = (sett, s1, s2, s3, s4) => {
+            const r = (sett - 1) % 4;
+            if(r === 0) return s1; if(r === 1) return s2; if(r === 2) return s3; return s4;
+        };
+
+        const calcolaSediaMuro = (sett) => {
+            const tempi = [
+                "2x30 sec", "2x30 sec", "2x45 min", "3x45 min", "3x1 min", "3x1 min", 
+                "3x1,15 min", "3x1,15 min", "2x1,30 min", "2x1,30 min", "3x1,30 min", 
+                "3x1,30 min", "2x1,45 min", "2x1,45 min", "3x1,45 min", "3x2 min"
+            ];
+            return tempi[sett - 1] || "3x1 min";
+        };
+
+        const calcolaParametriS16 = (sett, tipo) => {
+            if (tipo === 'squat') {
+                if(sett <= 4) return { setup: cicliMeseMod4(sett,"5x5","5x8","5x10","5x5"), note: sett===4?"Carico base scarico volumetrico":"" };
+                if(sett <= 8) return { setup: cicliMeseMod4(sett,"5x6","5x7","5x8","5x5"), note: "⚠️ Carico aumentato del +25% rispetto al primo mese!" };
+                if(sett <= 12) return { setup: cicliMeseMod4(sett,"5x6","5x7","5x8","5x5"), note: "⚠️ Carico aumentato di un ULTERIORE +25%!" };
+                if(sett === 13) return { setup: "5x6", note: "⚠️ Carico incrementato di un ulteriore +25%!" };
+                if(sett === 14) return { setup: "5x5", note: "Mantieni il sovraccarico solido" };
+                if(sett === 15 || sett === 16) return { setup: "5x5", note: "⚠️ Massimizzazione finale: +12,5% di peso!" };
+            }
+            if (tipo === 'stacchi') {
+                if(sett <= 4) return { setup: cicliMeseMod4(sett,"5x5","5x8","5x10","5x5"), note: "" };
+                if(sett <= 8) return { setup: cicliMeseMod4(sett,"5x6","5x7","5x8","5x5"), note: "⚠️ Peso aumentato del +25%!" };
+                if(sett <= 12) return { setup: cicliMeseMod4(sett,"5x6","5x7","5x8","5x5"), note: "⚠️ Peso aumentato di un ulteriore +25%!" };
+                if(sett === 13) return { setup: "5x6", note: "⚠️ Incremento peso +25%!" };
+                if(sett === 14) return { setup: "5x5", note: "Focalizzazione sulla stabilità della colonna" };
+                return { setup: "5x6", note: "⚠️ Picco finale forza attiva: +12,5% peso!" };
+            }
+            if (tipo === 'affondi') {
+                let kgText = sett <= 4 ? (sett === 1 ? "Carico iniziale d'esordio" : `+${(sett-1)*2}kg totali accumulati`) : "Sovraccarico consolidato progressivo";
+                let repText = "8 rep / 10 rep / 6 rep";
+                if(sett === 4 || sett === 9 || sett === 15) repText = "8 rep / 10 rep / 12 rep";
+                if(sett === 5 || sett === 10 || sett === 16) repText = "8 rep / 8 rep / 10 rep";
+                return { setup: repText, note: `Zavorra: ${kgText}` };
+            }
+        };
+
+        const DIZIONARIO_VISIVO = {
+            "squat": { titolo: "Squat Guidato", img: "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=400&q=80", note: ["Piedi larghezza spalle.", "Scendi rompendo il parallelo.", "Spingi sulle ginocchia all'esterno."] },
+            "stacchi": { titolo: "Stacco da Terra", img: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=400&q=80", note: ["Bilanciere vicino ai piedi.", "Schiena neutra.", "Spingi con le gambe."] },
+            "piana": { titolo: "Panca / Floor Press", img: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=400&q=80", note: ["Spalle addotte sulla superficie.", "Gomiti chiusi a 45 gradi."] }
+        };
+
+        const giorni = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+        let settimanaCorrente = parseInt(localStorage.getItem('@settimana_salvata')) || 1;
+        let giornoCorrente = 'Lun';
+
+        // Compilazione automatica del menu settimane
+        const selectS = document.getElementById('settimanaSelect');
+        for(let i=1; i<=16; i++) {
+            selectS.innerHTML += `<option value="${i}" ${i===settimanaCorrente?'selected':''}>Settimana ${i}</option>`;
+        }
+
+        function cambiaSettimana() {
+            settimanaCorrente = parseInt(document.getElementById('settimanaSelect').value);
+            localStorage.setItem('@settimana_salvata', settimanaCorrente);
+            inizializzaApp();
+        }
+
+        function inizializzaApp() {
+            const giorniCont = document.getElementById('giorniContainer');
+            giorniCont.innerHTML = giorni.map(g => `
+                <button class="giorno-btn ${g === giornoCorrente ? 'attivo' : ''} ${g === 'Lun' && g === giornoCorrente ? 'lunedi' : ''}" onclick="cambiaGiorno('${g}')">${g}</button>
+            `).join('');
+            
+            document.getElementById('nomeGiornoTitolo').innerText = giornoCorrente === 'Lun' ? "Giorno Speciale Sala d'Arme" : `Scheda del Giorno (${giornoCorrente})`;
+            mostraEsercizi();
+        }
+
+        function cambiaGiorno(g) { giornoCorrente = g; inizializzaApp(); }
+
+        function mostraEsercizi() {
+            const container = document.getElementById('eserciziContainer');
+            let html = "";
+
+            if(giornoCorrente === 'Lun') {
+                container.innerHTML = `
+                    <div class="card-scherma">
+                        <span class="icona-spade">⚔️</span>
+                        <div class="titolo-special">Scherma Storica</div>
+                        <p style="color: #aaa; font-size: 14px; font-style: italic; margin-top: 6px;">Focus tecnico dedicato esclusivamente alla sala d'armi e allo studio dei trattati.</p>
+                    </div>`;
+                return;
+            }
+            if(giornoCorrente === 'Sab' || giornoCorrente === 'Dom') {
+                container.innerHTML = `
+                    <div class="card-riposo">
+                        <span class="icona-riposo">🛌</span>
+                        <div class="titolo-special riposo">Riposo & Recupero</div>
+                        <p style="color: #aaa; font-size: 14px; font-style: italic; margin-top: 6px;">Fase di scarico sistemico. Dormi bene e rigenera i tessuti muscolari.</p>
+                    </div>`;
+                return;
+            }
+
+            let esList = [];
+            const meseIndex = Math.floor((settimanaCorrente - 1) / 4) + 1;
+
+            if(giornoCorrente === 'Mar') {
+                let sq = calcolaParametriS16(settimanaCorrente, 'squat');
+                let st = calcolaParametriS16(settimanaCorrente, 'stacchi');
+                let af = calcolaParametriS16(settimanaCorrente, 'affondi');
+                
+                esList = [
+                    { nome: "Squat Progressivo", parametri: sq.setup, rec: "2 min totali", alert: sq.note, chiaveVisuale: 'squat' },
+                    { nome: "Stacchi da Terra Progressivi", parametri: st.setup, rec: "2 min totali", alert: st.note, chiaveVisuale: 'stacchi' },
+                    { nome: "Affondi con peso (Time Block 10 Minuti)", parametri: af.setup, rec: "3 min finali", alert: af.note },
+                    { nome: "Hip Thrust", parametri: cicliMeseMod4(settimanaCorrente, "4x6", "4x8", "4x10", "4x12"), rec: "1 min 30 sec", alert: `Progressione ciclica mensile. Mese corrente: ${meseIndex}° incremento di carico.` },
+                    { nome: "Standing Up Hip Abduction", parametri: cicliMeseMod4(settimanaCorrente, "3x10", "3x12", "4x8", "4x10"), rec: "1 min 30 sec", alert: "Aumentare il sovraccarico progressivo ad ogni blocco mensile." },
+                    { nome: "Sumo Squat a Corpo Libero", parametri: cicliMeseMod4(settimanaCorrente, "3x10", "3x12", "4x8", "4x10"), rec: "1 min 30 sec", alert: "Concentrati sul tempo sotto tensione (TUT)." }
+                ];
+            }
+            else if(giornoCorrente === 'Mer') {
+                esList = [
+                    { nome: "Alzate Laterali", parametri: cicliMeseMod4(settimanaCorrente, "4x6", "4x8", "3x10", "3x12"), rec: "1 min 30 sec", alert: `Incremento sistematico programmato: +${meseIndex - 1}kg totali dall'avvio.` },
+                    { nome: "Spinte in alto con manubri", parametri: cicliMeseMod4(settimanaCorrente, "4x6", "4x8", "3x10", "3x12"), rec: "2 min", alert: `Focus deltoide: +${meseIndex - 1}kg rispetto al carico iniziale.` },
+                    { nome: "Curl Manubri (Isolamento)", parametri: "3x10", rec: "1 min 30 sec", alert: "Costante lineare per 16 settimane. Focus esecuzione pulita." },
+                    { nome: "Curl Cavo Basso", parametri: cicliMeseMod4(settimanaCorrente, "3x5", "3x6", "3x7", "3x8"), rec: "2 min", alert: "Aumento progressivo del blocco piastre ogni mese." },
+                    { nome: "Estensioni Tricipiti sopra la testa", parametri: "3x10", rec: "1 min 30 sec", alert: "Lineare per 16 settimane. Mantieni i gomiti stretti." },
+                    { nome: "French Press Manubri", parametri: cicliMeseMod4(settimanaCorrente, "3x5", "3x6", "3x7", "3x8"), rec: "1 min 30 sec", alert: `Forzatura progressiva sui tricipiti: +${meseIndex - 1}kg aggiuntivi.` },
+                    { nome: "🔥 Blocco Addominali a scelta", parametri: "3 Esercizi consecutivi x 3 Volte", rec: "Senza sosta tra gli esercizi", alert: "Preferibile circuito in stile Tri-Set intenso." }
+                ];
+            }
+            else if(giornoCorrente === 'Gio') {
+                esList = [
+                    { nome: "Leg Extension", parametri: "10 + 10\" Isometria + 10 Ripetizioni", rec: "1 min 30 sec", alert: "Se l'isometria cede, riduci leggermente il carico di picco." },
+                    { nome: "Hip Thrust con piedi su panca (Blocco A)", parametri: "4x10", rec: "2 min", alert: "Massima estensione dell'anca e contrazione di 1 secondo in cima." },
+                    { nome: "Romanian Deadlift (Stacco Rumeno)", parametri: "5x10", rec: "1 min 30 sec", alert: "Allungamento controllato dei femorali. Schiena bloccata." },
+                    { nome: "Hip Thrust con piedi su panca (Blocco B)", parametri: "4x10", rec: "2 min", alert: "Seconda mandata ad alta densità." },
+                    { nome: "Superman (Estensioni lombari a terra)", parametri: "3x15", rec: "1 min", alert: "Rafforzamento catena cinetica posteriore profonda." },
+                    { nome: "Sedia al Muro (Isometria Pura)", parametri: calcolaSediaMuro(settimanaCorrente), rec: "2 min", alert: "Resistenza mentale e lattacida dei quadricipiti." },
+                    { nome: "Cardio Defaticante", parametri: "10 Minuti di corsa", rec: "Andatura costante idratazione finale" }
+                ];
+            }
+            else if(giornoCorrente === 'Ven') {
+                esList = [
+                    { nome: "Floor Press (Spinte a terra - Blocco 1)", parametri: cicliMeseMod4(settimanaCorrente, "5x5", "5x6", "5x7", "5x8"), rec: "2 min", alert: "Ripeti ogni mese con incremento del carico massimo.", chiaveVisuale: 'pana' },
+                    { nome: "Dumbbell Fly (Aperture manubri)", parametri: "3x10", rec: "1 min 30 sec", alert: "Costante lineare per 16 settimane. Focus sul gran pettorale." },
+                    { nome: "Dumbbell Cross-Body Fly", parametri: "4x8", rec: "1 min 30 sec", alert: "Traiettoria diagonale verso lo sterno. Isola il fascio clavicolare." },
+                    { nome: "Floor Press (Variazione Volumetrica - Blocco 2)", parametri: cicliMeseMod4(settimanaCorrente, "4x6", "4x8", "4x10", "4x12"), rec: "2 min", alert: "Adattamento ipertrofico progressivo mensile." },
+                    { nome: "Dumbbell Pullover (Dorsali/Petto)", parametri: cicliMeseMod4(settimanaCorrente, "4x6", "4x8", "4x10", "4x12"), rec: "2 min", alert: "Ottimizza l'espansione della gabbia toracica." },
+                    { nome: "One-Arm Dumbbell Row (Rematore singolo)", parametri: "4x8", rec: "1 min 30 sec", alert: "Costante lineare per 16 settimane. Ottimo scarico per la colonna." },
+                    { nome: "One-Arm Dumbbell Row (Set di forza)", parametri: cicliMeseMod4(settimanaCorrente, "4x6", "4x8", "4x10", "4x12"), rec: "2 min", alert: "Spingi sul carico rispetto al blocco precedente." },
+                    { nome: "Dumbbell Pullover (Lavoro finale)", parametri: "4x8", rec: "1 min 30 sec", alert: "Saturazione finale fibre muscolari." },
+                    { nome: "🔥 Blocco Addominali a scelta (Variati)", parametri: "3 Esercizi consecutivi x 3 Volte", rec: "No stop", alert: "Scegli varianti diverse rispetto a quelle eseguite Mercoledì!" }
+                ];
+            }
+
+            container.innerHTML = esList.map(es => {
+                let visualBtn = es.chiaveVisuale ? `<button class="btn-info-es" onclick="apriGuida('${es.chiaveVisuale}')">💡</button>` : '';
+                let alertBox = es.alert ? `<div class="alert-carico">${es.alert}</div>` : '';
+                return `
+                    <div class="card">
+                        <h3>${es.nome} ${visualBtn}</h3>
+                        <p>Target: ${es.parametri}</p>
+                        <span class="info-recupero">⏱️ Recupero consigliato: ${es.rec}</span>
+                        ${alertBox}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function apriGuida(chiave) {
+            const dati = DIZIONARIO_VISIVO[chiave];
+            document.getElementById('guidaTitolo').innerText = dati.titolo;
+            document.getElementById('guidaImmagine').src = dati.img;
+            document.getElementById('guidaTesto').innerHTML = dati.note.map(n => `<li>${n}</li>`).join('');
+            document.getElementById('modalGuida').style.display = 'flex';
+        }
+        
+        function chiudiGuida() { document.getElementById('modalGuida').style.display = 'none'; }
+
+        // Avvio esecuzione applicazione
+        inizializzaApp();
+    </script>
+</body>
+</html>
